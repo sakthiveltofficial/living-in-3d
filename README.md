@@ -1,4 +1,4 @@
-# AETHERA: Sakthivel Thangaraj, above the clouds
+# living-in-3d: Sakthivel Thangaraj, above the clouds
 
 An immersive WebGL scroll journey across five floating islands above a sea of clouds, introducing
 **Sakthivel Thangaraj, AI Systems & Infrastructure Architect**.
@@ -19,7 +19,8 @@ Dev-only URL helpers:
 ## What's inside
 | Feature | File |
 |---|---|
-| Scroll → camera flight (Lenis, eased chapter plateaus, soft snap, mouse/gyro look, banking) | `src/core/CameraRig.js`, `src/main.js` |
+| Scroll → camera flight: through the gate arch, an orbit of the standing stones, a close circle of the orb, down the colonnade, through the summit gate (Lenis, eased plateaus, soft snap, mouse/gyro look, banking) | `src/core/CameraRig.js`, `src/main.js` |
+| Endless loop: the summit climb dissolves into drifting mist and returns to the first island | `src/main.js`, `src/core/Post.js` |
 | Floating islands (procedural top + stalactite underside, PBR) | `src/world/Island.js` |
 | Interactive stone arches and menhirs (cursor spring push + glow + chime) | `src/world/Architecture.js`, `src/world/Stones.js` |
 | Instanced grass, wind gusts, cursor push and amber glow | `src/world/Grass.js` |

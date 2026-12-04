@@ -94,6 +94,7 @@ async function boot() {
   lenis = new Lenis({ lerp: CONFIG.scroll.lerp, wheelMultiplier: CONFIG.scroll.wheelMultiplier, touchMultiplier: CONFIG.scroll.touchMultiplier, smoothWheel: true });
   lenis.stop();
   lenis.on('scroll', onScroll);
+  if (import.meta.env.DEV) window.__app.lenis = lenis;
 
   loaderEl.classList.add('is-ready');
   loaderEl.querySelector('.loader__enter').addEventListener('click', enter, { once: true });
@@ -104,15 +105,14 @@ async function boot() {
   if (import.meta.env.DEV && ch !== null) {
     loaderEl.style.display = 'none';
     document.body.classList.remove('is-loading');
-    const u = Number(ch) / (ISLANDS.length - 1);
-    rig.target = rig.u = u;
-    window.__go = (v) => { rig.target = rig.u = Number(v) / (ISLANDS.length - 1); };
+    rig.jump(Number(ch));
+    window.__go = (v) => rig.jump(Number(v));
   }
 }
 
 function chapterScroll(i) {
-  // inverse of the rig's plateau easing: chapter i sits at linear progress i/(n-1)
-  return (i / (ISLANDS.length - 1)) * (document.documentElement.scrollHeight - innerHeight);
+  // chapter i rests at the start of its scroll segment (the rig owns the per-segment budget)
+  return rig.progressOf(i) * (document.documentElement.scrollHeight - innerHeight);
 }
 
 function enter() {
@@ -125,7 +125,7 @@ function enter() {
 }
 
 // ---------------------------------------------------------------- scroll + snapping
-let progress = 0, snapTimer = 0;
+let progress = 0, snapTimer = 0, looping = false, mist = 0;
 function onScroll(e) {
   progress = e.progress || 0;
   rig.setProgress(progress);
@@ -133,11 +133,27 @@ function onScroll(e) {
   snapTimer = setTimeout(softSnap, CONFIG.scroll.snapDelay);
 }
 function softSnap() {
-  const n = ISLANDS.length - 1;
-  const nearest = Math.round(progress * n);
-  if (Math.abs(progress * n - nearest) < 0.22 && Math.abs(progress * n - nearest) > 0.005) {
-    lenis.scrollTo(chapterScroll(nearest), { duration: 1.4, easing: (t) => 1 - Math.pow(1 - t, 3) });
-  }
+  const cf = rig.ease(progress);
+  const nearest = Math.round(cf);
+  const off = Math.abs(cf - nearest);
+  // resting partway into a flight: settle on the nearest chapter (or finish the loop if that is closer)
+  if (off > 0.005 && off < 0.35) lenis.scrollTo(chapterScroll(nearest), { duration: 1.4, easing: (t) => 1 - Math.pow(1 - t, 3) });
+}
+
+/*
+ * Endless journey: the last flight climbs through the summit gate into the mist. Once the mist is opaque the
+ * scroll position jumps back to the top and the camera drifts in to the first island as the mist thins.
+ */
+function loopToStart() {
+  looping = true;
+  clearTimeout(snapTimer);
+  mist = 1;
+  lenis.scrollTo(0, { immediate: true, force: true });
+  progress = 0;
+  rig.jump(0);
+  rig.arrive = 1;
+  renderer.shadowMap.needsUpdate = true;
+  setTimeout(() => { looping = false; }, 600);
 }
 
 // ---------------------------------------------------------------- input
@@ -204,12 +220,20 @@ function tick(now) {
   const t = clock.elapsedTime;
 
   rig.update(dt);
+  const N = ISLANDS.length;
   const cf = rig.chapterFloat();
-  const chapter = Math.round(cf);
+  const chapter = Math.round(cf) % N;   // the end of the loop flight already counts as chapter 1
+
+  // mist: thickens on the climb out of the summit, hides the jump, then thins as chapter 1 drifts in
+  const climb = THREE.MathUtils.smoothstep(cf, N - 0.62, N - 0.1);
+  if (!looping && climb > 0.985 && rig.target > N - 0.02) loopToStart();
+  mist = Math.max(climb, mist * Math.exp(-dt * 0.9));
+  scene.fog.density = CONFIG.fog.density * (1 + mist * 14);
+  post.finish.uniforms.uHaze.value = mist;
   if (chapter !== lastChapter) { audio.setChapter(chapter); lastChapter = chapter; }
 
   // golden hour toward the summit
-  const late = THREE.MathUtils.smoothstep(cf, 2.6, 4);
+  const late = THREE.MathUtils.smoothstep(cf, 2.6, 4) * (1 - THREE.MathUtils.smoothstep(cf, N - 0.3, N));
   sun.color.copy(sunColA).lerp(sunColB, late);
   sun.intensity = THREE.MathUtils.lerp(CONFIG.sun.intensity, CONFIG.sunsetSun.intensity, late);
   grassUniforms.uSunColor.value.copy(sun.color);

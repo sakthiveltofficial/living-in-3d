@@ -20,7 +20,7 @@ html.lenis, html.lenis body { height: auto; }
 body.is-loading { overflow: hidden; }
 
 #webgl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; outline: none; }
-#scroll-track { position: relative; height: 1000vh; z-index: -1; pointer-events: none; }
+#scroll-track { position: relative; height: 1400vh; z-index: -1; pointer-events: none; }
 
 /* ---------------- veil (block reveal) ---------------- */
 #veil { position: fixed; inset: 0; z-index: 40; display: grid; pointer-events: none; }

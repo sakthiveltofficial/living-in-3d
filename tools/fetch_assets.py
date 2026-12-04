@@ -1,7 +1,7 @@
 """Download CC0 assets from Poly Haven (https://polyhaven.com, CC0 license)."""
 import json, os, sys, urllib.request, concurrent.futures as cf
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'public')
-UA = {'User-Agent': 'aethera-builder'}
+UA = {'User-Agent': 'asset-fetcher'}
 def get(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120).read()
 def save(url, path):

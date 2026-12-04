@@ -44,8 +44,8 @@ export class UI {
 
   /** chapterFloat: continuous chapter index from the camera; shows a chapter when the camera rests there. */
   update(chapterFloat, scrollProgress) {
-    const nearest = Math.round(chapterFloat);
-    const show = Math.abs(chapterFloat - nearest) < 0.12 ? nearest : -1;
+    const nearest = Math.round(chapterFloat) % this.items.length;
+    const show = Math.abs(chapterFloat - Math.round(chapterFloat)) < 0.12 && chapterFloat < this.items.length - 0.5 ? nearest : -1;
     if (show !== this.current) {
       if (this.current >= 0) this.hide(this.items[this.current]);
       if (show >= 0) this.show(this.items[show]);
