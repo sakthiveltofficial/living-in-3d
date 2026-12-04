@@ -1,0 +1,6 @@
+node_modules/
+dist/
+# raw source assets (huge, re-downloadable with tools/fetch_assets.py)
+tools/raw/
+*.log
+.DS_Store

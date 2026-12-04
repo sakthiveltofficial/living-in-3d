@@ -1,0 +1,48 @@
+# AETHERA: Sakthivel Thangaraj, above the clouds
+
+An immersive WebGL scroll journey across five floating islands above a sea of clouds, introducing
+**Sakthivel Thangaraj, AI Systems & Infrastructure Architect**.
+
+[LinkedIn](https://www.linkedin.com/in/sakthivel-thangaraj/) · [GitHub](https://github.com/sakthiveltofficial)
+
+## Run
+```
+npm install
+npm run dev        # http://127.0.0.1:5173
+npm run build      # static site in dist/ (deploy anywhere, e.g. Cloudflare Pages / Netlify)
+```
+
+Dev-only URL helpers:
+- `?ch=2` jumps straight to a chapter (decimals allowed, e.g. `?ch=1.5` for mid-flight).
+- `?q=low|medium|high` forces a quality tier.
+
+## What's inside
+| Feature | File |
+|---|---|
+| Scroll → camera flight (Lenis, eased chapter plateaus, soft snap, mouse/gyro look, banking) | `src/core/CameraRig.js`, `src/main.js` |
+| Floating islands (procedural top + stalactite underside, PBR) | `src/world/Island.js` |
+| Interactive stone arches and menhirs (cursor spring push + glow + chime) | `src/world/Architecture.js`, `src/world/Stones.js` |
+| Instanced grass, wind gusts, cursor push and amber glow | `src/world/Grass.js` |
+| Cloud sea (instanced billboards) + procedural cloud floor | `src/world/Clouds.js` |
+| Ray-marched volumetric orb | `src/world/Orb.js` |
+| Reflective pool, rising light veins, light beam, fireflies | `src/world/World.js`, `src/world/Particles.js` |
+| Bloom, NaN guard, grain, vignette, lens rainbow, cursor glow | `src/core/Post.js` |
+| Procedural audio (wind, chapter pads, stone chimes; no audio files) | `src/core/Audio.js` |
+| Chapter UI, block-reveal veil | `src/ui/UI.js` |
+| All tunables | `src/config.js` |
+
+## Performance (no quality loss on capable GPUs)
+- GPU tier detection picks a `high` / `medium` / `low` budget (`src/core/Quality.js`). It changes counts and resolutions, never which effects are shown.
+- An adaptive FPS governor lowers the pixel ratio below 42 fps and restores it above 57 fps.
+- Only islands within 2 chapters of the camera are drawn, and grass only within about 1 chapter. Patches have real bounds, so frustum culling works.
+- Shadow maps are cached and re-rendered only when the sun moves to a new island or a stone moves.
+- The pool reflection renders only near chapter 3. Rendering stops while the tab is hidden.
+- Meshopt-compressed models: tree leaves thinned and simplified (about 1.5M → about 130k triangles), WebP textures (26 → 12.5 MB).
+- All shaders are compiled before the Enter gate opens, so the first scroll never hitches.
+
+Re-run the asset pipeline: `python tools/fetch_assets.py`, `node tools/optimize-tree.mjs tools/raw/island_tree_01/island_tree_01.gltf public/glb/island_tree_01.glb`, `node tools/webp-textures.mjs`.
+
+## Credits
+- HDRI, PBR textures and models: [Poly Haven](https://polyhaven.com) (CC0).
+- Water normal map: three.js examples (MIT).
+- Fonts: Cormorant Garamond and Inter (OFL), via @fontsource.
