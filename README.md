@@ -1,9 +1,29 @@
-# living-in-3d: Sakthivel Thangaraj, above the clouds
+<a href="https://living-in-3d.vercel.app/"><img src="docs/banner.jpg" alt="Living in 3D: a stone gate on a floating island above the clouds" width="100%"></a>
 
-An immersive WebGL scroll journey across five floating islands above a sea of clouds, introducing
-**Sakthivel Thangaraj, AI Systems & Infrastructure Architect**.
+<h1 align="center">Living in 3D</h1>
 
-[LinkedIn](https://www.linkedin.com/in/sakthivel-thangaraj/) · [GitHub](https://github.com/sakthiveltofficial)
+<p align="center">
+  <a href="https://living-in-3d.vercel.app/"><img src="https://img.shields.io/badge/Live%20preview-living--in--3d.vercel.app-c9974d?style=for-the-badge" alt="Live preview"></a>
+</p>
+
+<p align="center">
+  An immersive WebGL scroll journey across five floating islands above a sea of clouds, introducing
+  <b>Sakthivel Thangaraj, AI Systems &amp; Infrastructure Architect</b>.<br>
+  <a href="https://living-in-3d.vercel.app/"><b>Enter the journey →</b></a> ·
+  <a href="https://www.linkedin.com/in/sakthivel-thangaraj/">LinkedIn</a> ·
+  <a href="https://github.com/sakthiveltofficial">GitHub</a>
+</p>
+
+## The journey
+
+| | | |
+|:-:|:-:|:-:|
+| <img src="docs/scene-gate.jpg" alt="Through the gate"> | <img src="docs/scene-stones.jpg" alt="The standing stones"> | <img src="docs/scene-courtyard.jpg" alt="The courtyard"> |
+| **Through the gate** | **The standing stones** | **The courtyard** |
+| <img src="docs/scene-orb.jpg" alt="Circling the orb"> | <img src="docs/scene-colonnade.jpg" alt="Down the colonnade"> | <img src="docs/scene-summit.jpg" alt="The summit gate"> |
+| **Circling the orb** | **Down the colonnade** | **The summit gate** |
+
+Scroll to fly. Move the mouse to push the grass and the stones. Turn the sound on for wind and chimes. After the summit, the journey loops back to the start through the mist.
 
 ## Run
 ```
