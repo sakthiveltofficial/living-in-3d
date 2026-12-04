@@ -21,26 +21,22 @@ const FLIGHTS = [
     { at: 0, p: [-1, 2.4, -19], l: [-4, 0, -40] },
     { mid: { side: -6, dip: -5 } },
   ] },
-  // 2 -> 3: a low orbit around the standing stones, then a crane climb and a high glide down into the courtyard
-  { weight: 1.15, points: [
-    ring(1, [2, -2], 150, 14, 4.0, [2, 1.6, -2]),
-    ring(1, [2, -2], 195, 12.5, 5.2, [2, 1.6, -2]),
-    ring(1, [2, -2], 240, 12.5, 7.2, [2, 1.8, -2]),
-    ring(1, [2, -2], 285, 14, 10, [4, 2.5, -10]),
-    { at: 1, p: [10, 18, -30], l: [14, 6, -60] },
-    { at: 2, p: [-5, 16, 36], l: [0, 2.6, 0] },
+  // 2 -> 3: a sweeping glide down toward the cloud tops and up to the courtyard
+  { weight: 1.0, points: [
+    { mid: { side: 7, dip: -6 } },
   ] },
-  // 3 -> 4: dive between two pillars, circle the orb up close, leave through the far gap
-  { weight: 1.6, points: [
-    { at: 2, p: [-1, 5.6, 15], l: [0, 2.6, 0] },
-    { at: 2, p: [0, 3.4, 9.6], l: [0, 2.4, 0] },
-    ring(2, [0, 0], 90, 5.2, 3.3, [0, 2.3, 0]),
-    ring(2, [0, 0], 135, 4.1, 3.1, [0, 2.3, 0]),
-    ring(2, [0, 0], 180, 3.5, 2.9, [0, 2.3, 0]),
-    ring(2, [0, 0], 225, 4.1, 3.1, [0, 2.3, 0]),
-    ring(2, [0, 0], 270, 5.4, 3.3, [0, 2.6, -14]),
-    { at: 2, p: [0, 3.4, -9.8], l: [0, 2.6, -24] },
-    { at: 2, p: [-0.5, 3.0, -17], l: [-4, 1, -40] },
+  // 3 -> 4: drop in between two pillars, a quarter turn around the pond facing the orb, then ease out through a
+  // side gap while the view slowly swings toward the next island
+  { weight: 1.4, points: [
+    { at: 2, p: [-2, 5.8, 16], l: [0, 2.0, 0] },
+    { at: 2, p: [-0.6, 4.6, 10.6], l: [0, 2.3, 0] },
+    ring(2, [0, 0], 90, 6.9, 4.2, [0, 2.3, 0]),
+    ring(2, [0, 0], 60, 6.9, 4.1, [0, 2.3, 0]),
+    ring(2, [0, 0], 30, 6.9, 4.0, [0, 2.3, 0]),
+    ring(2, [0, 0], 5, 6.9, 4.0, [-0.6, 2.3, -2]),
+    ring(2, [0, 0], -24, 6.9, 4.0, [-1.8, 2.3, -5]),
+    ring(2, [0, 0], -50, 9.6, 4.2, [-3.5, 2.3, -12]),
+    { at: 2, p: [5, 4.0, -16], l: [-4, 2.0, -33] },
     { mid: { side: 6, dip: -5 } },
   ] },
   // 4 -> 5: down the axis of the colonnade, through every arch, then up to the summit
