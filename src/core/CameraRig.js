@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { ISLANDS, SHOTS, CONFIG } from '../config.js';
 
 const V = (a) => new THREE.Vector3(...a);
-const deg = THREE.MathUtils.degToRad;
 
 /*
  * Flight plan. One entry per scroll segment: segment i starts at chapter i's shot and ends at chapter i+1's
@@ -10,7 +9,6 @@ const deg = THREE.MathUtils.degToRad;
  * Waypoints are island-relative: { at: islandIndex, p: camera, l: look target }. `mid` inserts a dip toward
  * the cloud sea halfway between the previous and next waypoint.
  */
-const ring = (at, c, deg0, r, y, look) => ({ at, p: [c[0] + Math.cos(deg(deg0)) * r, y, c[1] + Math.sin(deg(deg0)) * r], l: look });
 const FLIGHTS = [
   // 1 -> 2: straight through the gate arch, off the far edge, down over the clouds
   { weight: 1.0, points: [
@@ -25,18 +23,13 @@ const FLIGHTS = [
   { weight: 1.0, points: [
     { mid: { side: 7, dip: -6 } },
   ] },
-  // 3 -> 4: drop in between two pillars, a quarter turn around the pond facing the orb, then ease out through a
-  // side gap while the view slowly swings toward the next island
-  { weight: 1.4, points: [
-    { at: 2, p: [-2, 5.8, 16], l: [0, 2.0, 0] },
-    { at: 2, p: [-0.6, 4.6, 10.6], l: [0, 2.3, 0] },
-    ring(2, [0, 0], 90, 6.9, 4.2, [0, 2.3, 0]),
-    ring(2, [0, 0], 60, 6.9, 4.1, [0, 2.3, 0]),
-    ring(2, [0, 0], 30, 6.9, 4.0, [0, 2.3, 0]),
-    ring(2, [0, 0], 5, 6.9, 4.0, [-0.6, 2.3, -2]),
-    ring(2, [0, 0], -24, 6.9, 4.0, [-1.8, 2.3, -5]),
-    ring(2, [0, 0], -50, 9.6, 4.2, [-3.5, 2.3, -12]),
-    { at: 2, p: [5, 4.0, -16], l: [-4, 2.0, -33] },
+  // 3 -> 4: straight through the courtyard: in between two pillars, low across the pond past the orb, out the far side
+  { weight: 1.15, points: [
+    { at: 2, p: [-1.8, 6.0, 15.5], l: [0.6, 2.6, 0] },
+    { at: 2, p: [0.6, 4.4, 8.6], l: [1.4, 3.0, -6] },
+    { at: 2, p: [1.8, 3.9, 0], l: [1.2, 3.3, -14] },
+    { at: 2, p: [1.0, 3.9, -8.6], l: [0, 3.0, -24] },
+    { at: 2, p: [0, 3.6, -16], l: [-3, 1.8, -34] },
     { mid: { side: 6, dip: -5 } },
   ] },
   // 4 -> 5: down the axis of the colonnade, through every arch, then up to the summit

@@ -14,14 +14,19 @@
   <a href="https://github.com/sakthiveltofficial">GitHub</a>
 </p>
 
+<p align="center">
+  <a href="docs/journey.mp4"><img src="docs/preview.webp" alt="Flying through the gate, over the clouds" width="100%"></a><br>
+  <a href="docs/journey.mp4"><b>▶ Watch the full journey</b></a> (55 s, 1080p60, recorded frame by frame on an RTX GPU)
+</p>
+
 ## The journey
 
 | | | |
 |:-:|:-:|:-:|
 | <img src="docs/scene-gate.jpg" alt="Through the gate"> | <img src="docs/scene-stones.jpg" alt="The standing stones"> | <img src="docs/scene-courtyard.jpg" alt="The courtyard"> |
 | **Through the gate** | **The standing stones** | **The courtyard** |
-| <img src="docs/scene-orb.jpg" alt="Circling the orb"> | <img src="docs/scene-colonnade.jpg" alt="Down the colonnade"> | <img src="docs/scene-summit.jpg" alt="The summit gate"> |
-| **Circling the orb** | **Down the colonnade** | **The summit gate** |
+| <img src="docs/scene-orb.jpg" alt="Past the orb"> | <img src="docs/scene-colonnade.jpg" alt="Down the colonnade"> | <img src="docs/scene-summit.jpg" alt="The summit gate"> |
+| **Past the orb** | **Down the colonnade** | **The summit gate** |
 
 Scroll to fly. Move the mouse to push the grass and the stones. Turn the sound on for wind and chimes. After the summit, the journey loops back to the start through the mist.
 
@@ -39,7 +44,7 @@ Dev-only URL helpers:
 ## What's inside
 | Feature | File |
 |---|---|
-| Scroll → camera flight: through the gate arch, an orbit of the standing stones, a close circle of the orb, down the colonnade, through the summit gate (Lenis, eased plateaus, soft snap, mouse/gyro look, banking) | `src/core/CameraRig.js`, `src/main.js` |
+| Scroll → camera flight: through the gate arch, a glide over the clouds, across the courtyard pond past the orb, down the colonnade, through the summit gate (Lenis, eased plateaus, soft snap, mouse/gyro look, banking) | `src/core/CameraRig.js`, `src/main.js` |
 | Endless loop: the summit climb dissolves into drifting mist and returns to the first island | `src/main.js`, `src/core/Post.js` |
 | Floating islands (procedural top + stalactite underside, PBR) | `src/world/Island.js` |
 | Interactive stone arches and menhirs (cursor spring push + glow + chime) | `src/world/Architecture.js`, `src/world/Stones.js` |
@@ -60,6 +65,8 @@ Dev-only URL helpers:
 - The pool reflection renders only near chapter 3. Rendering stops while the tab is hidden.
 - Meshopt-compressed models: tree leaves thinned and simplified (about 1.5M → about 130k triangles), WebP textures (26 → 12.5 MB).
 - All shaders are compiled before the Enter gate opens, so the first scroll never hitches.
+
+Record the video: with `npm run dev` running, `npm i --no-save puppeteer-core` and `node tools/record-video.mjs record docs/journey.mp4` (set `CHROME` to your Chrome path if it differs). The page runs on a virtual clock, so every frame is exactly 1/60 s apart, however slow the capture.
 
 Re-run the asset pipeline: `python tools/fetch_assets.py`, `node tools/optimize-tree.mjs tools/raw/island_tree_01/island_tree_01.gltf public/glb/island_tree_01.glb`, `node tools/webp-textures.mjs`.
 
