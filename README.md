@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="docs/journey.mp4"><img src="docs/preview.webp" alt="Flying through the gate, over the clouds" width="100%"></a><br>
-  <a href="docs/journey.mp4"><b>▶ Watch the full journey</b></a> (55 s, 1080p60, recorded frame by frame on an RTX GPU)
+  <a href="docs/journey.mp4"><b>▶ Watch the full journey</b></a> (37 s, 1080p60 with sound, recorded frame by frame on an RTX GPU)
 </p>
 
 ## The journey
@@ -66,7 +66,10 @@ Dev-only URL helpers:
 - Meshopt-compressed models: tree leaves thinned and simplified (about 1.5M → about 130k triangles), WebP textures (26 → 12.5 MB).
 - All shaders are compiled before the Enter gate opens, so the first scroll never hitches.
 
-Record the video: with `npm run dev` running, `npm i --no-save puppeteer-core` and `node tools/record-video.mjs record docs/journey.mp4` (set `CHROME` to your Chrome path if it differs). The page runs on a virtual clock, so every frame is exactly 1/60 s apart, however slow the capture.
+Record the video: with `npm run dev` running and `npm i --no-save puppeteer-core`:
+1. `node tools/record-video.mjs record raw.mp4` captures frames on a virtual clock, so every frame is exactly 1/60 s apart however slow the capture. `PACE=1.4` sets the scroll speed. Set `CHROME` if Chrome is installed elsewhere.
+2. `node tools/render-audio.mjs raw.timeline.json raw.wav` renders the site's own procedural soundtrack offline, in sync with the camera.
+3. `ffmpeg -i raw.mp4 -i raw.wav -c:v libx264 -b:v 7000k -af loudnorm=I=-18 -c:a aac -b:a 192k -movflags +faststart docs/journey.mp4` produces the final video.
 
 Re-run the asset pipeline: `python tools/fetch_assets.py`, `node tools/optimize-tree.mjs tools/raw/island_tree_01/island_tree_01.gltf public/glb/island_tree_01.glb`, `node tools/webp-textures.mjs`.
 

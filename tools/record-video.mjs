@@ -68,10 +68,11 @@ if (mode === 'probe') {
 
 // ---------------------------------------------------------------- timeline
 const weights = await page.evaluate(() => { const s = __app.rig.stops; return s; });
-const PER_UNIT = 8.5;                       // seconds of flight per unit of segment weight
+const PACE = Number(process.env.PACE || 1.4);          // 1 = relaxed reading pace; higher scrolls faster
+const PER_UNIT = 8.5 / PACE;                 // seconds of flight per unit of segment weight
 const total = 5.25 * PER_UNIT;              // weights sum: 1 + 1 + 1.15 + 1.1 + 1
-const INTRO = 3.6, OUTRO = 6.5;
-const DUR = 2 + INTRO + total + 3 + OUTRO;      // +3 s allowance for the mist climb to finish and trigger the loop
+const INTRO = 1.6, OUTRO = 4.5;
+const DUR = INTRO + total + 3 + OUTRO;      // +3 s allowance for the mist climb to finish and trigger the loop
 console.log('stops', weights.map((v) => v.toFixed(3)).join(' '), 'duration ~', DUR.toFixed(1), 's');
 
 await page.evaluate(() => {
@@ -81,9 +82,12 @@ await page.evaluate(() => {
   l.querySelectorAll('*').forEach((e) => { e.style.transition = 'none'; });
   document.querySelector('.scroll-hint').style.transition = 'none';
 });
-const GATE = 2.0;   // seconds on the enter screen before "clicking" Enter
+const GATE = 0;     // the video opens straight on the first island (no enter screen or block reveal)
 
-const ff = spawn('ffmpeg', ['-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
+// 'log' mode replays the same timeline without capturing, and saves the camera track for the audio render
+const LOG = mode === 'log';
+const timeline = [];
+const ff = LOG ? null : spawn('ffmpeg', ['-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
   '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
 
 let wrapped = false, wrapAt = 0, f = 0;
@@ -99,7 +103,10 @@ for (;; f++) {
   } else p = 0;
   const state = await page.evaluate((p, t, hold, gate) => {
     const L = __app.lenis, l = document.getElementById('loader');
-    if (t >= gate && !window.__entered) { window.__entered = true; document.querySelector('.loader__enter').click(); }
+    if (t >= gate && !window.__entered) {
+      window.__entered = true; document.querySelector('.loader__enter').click();
+      if (gate === 0) { l.style.display = 'none'; document.getElementById('veil').style.display = 'none'; }
+    }
     if (window.__entered && l.style.display !== 'none') {
       const a = Math.max(0, 1 - (t - gate) / 0.9);
       l.style.opacity = String(a); l.style.visibility = 'visible';
@@ -108,16 +115,19 @@ for (;; f++) {
     if (!hold) L.scrollTo(p * L.limit, { immediate: true, force: true });
     __app.rig.mouse.set(Math.sin(t * 0.37) * 0.22, Math.sin(t * 0.23 + 1) * 0.12);
     __vclock.step(1000 / 60);
-    return { c: __app.rig.c, arrive: __app.rig.arrive };
+    return { c: __app.rig.c, arrive: __app.rig.arrive, flight: __app.rig.flight(), et: __app.camera && performance.now() / 1000 };
   }, p, t, wrapped, GATE);
   if (!wrapped && state.arrive > 0.5) { wrapped = true; wrapAt = t; console.log('loop at', t.toFixed(2), 's'); }
-  const buf = await page.screenshot({ type: 'jpeg', quality: 94, optimizeForSpeed: true });
-  if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
+  timeline.push({ t, c: state.c, flight: state.flight, et: state.et });
+  if (!LOG) {
+    const buf = await page.screenshot({ type: 'jpeg', quality: 94, optimizeForSpeed: true });
+    if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
+  }
   if (f % 120 === 0) console.log(`frame ${f} t=${t.toFixed(1)} c=${state.c.toFixed(2)}`);
   if (wrapped && t - wrapAt > OUTRO) break;
   if (t > DUR + 10) { console.log('timeout without loop'); break; }
 }
-ff.stdin.end();
-await new Promise((r) => ff.on('close', r));
+if (ff) { ff.stdin.end(); await new Promise((r) => ff.on('close', r)); }
+(await import('node:fs')).writeFileSync(out.replace(/\.mp4$/, '') + '.timeline.json', JSON.stringify({ fps: FPS, gate: GATE, frames: timeline }));
 console.log('frames', f + 1, '->', out);
 await browser.close();
